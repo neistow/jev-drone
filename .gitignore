@@ -1,4 +1,4 @@
-﻿# ---- secrets: never commit ----
+# ---- secrets: never commit ----
 .env
 .env.*
 !.env.example
@@ -6,10 +6,15 @@
 *_key*
 secrets*
 
-# ---- local env ----
+# ---- local env & editors ----
 .venv/
 __pycache__/
 *.py[cod]
+.idea/
+.vscode/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
 
 # ---- vendored upstream model (fetched by setup.sh) ----
 mujoco_menagerie/
@@ -19,9 +24,14 @@ mujoco_menagerie/
 *.mp4
 !site/public/figures/*.mp4
 *.npy
-.idea/
 tmp/
 MUJOCO_LOG.TXT
 *.log
 /*.png
 !docs/*.png
+
+# ---- raw benchmark runs & local data ----
+benchmark results/
+benchmark_results/
+benchmark_results_v2/
+training-data/
