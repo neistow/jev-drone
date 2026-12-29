@@ -718,6 +718,7 @@ def draw_x_ruler(
     y_edge: float,
     x_end: float,
     title_x: float,
+    lang: str = "uk",
 ) -> str:
     """Draw metric X-axis ruler running cleanly along the front (-Y) edge."""
     parts = []
@@ -741,10 +742,11 @@ def draw_x_ruler(
         )
     ang = cam.x_screen_angle_deg()
     lp = cam.p(title_x, y_line - 6.35, 0.0)
+    axis_title = "Longitudinal coordinate X, m" if lang == "en" else "Поздовжня координата X, м"
     parts.append(
         f'<text x="{lp[0]:.2f}" y="{lp[1]:.2f}" text-anchor="middle" '
         f'transform="rotate({ang:.2f} {lp[0]:.2f} {lp[1]:.2f})" '
-        f'font-size="19.5" font-weight="700" fill="#0F172A">Поздовжня координата X, м</text>'
+        f'font-size="19.5" font-weight="700" fill="#0F172A">{esc(axis_title)}</text>'
     )
     return "\n".join(parts)
 
@@ -895,7 +897,52 @@ def svg_header(title: str) -> str:
 '''
 
 
-def build_uav_svg() -> str:
+def build_uav_svg(lang: str = "uk") -> str:
+    txt = {
+        "uk": {
+            "svg_title": "Ізометрична схема випробувальної траси БпЛА",
+            "z_climb": "z = 3,0 м",
+            "badge_title": "Траса БпЛА (Skydio X2)",
+            "badge_sub": "Коридор y ∈ [−7; 7] м · арена 180 × 180 м",
+            "uav": ("БпЛА", "z = 1,6 м"),
+            "target": ("Ведуча ціль", "v = 1,15 м/с"),
+            "z1": ("Зона 1: Слалом", "3 колони (h = 5 м)"),
+            "z2": ("Зона 2: Балка", "x = 19 м, z = 1,6 м"),
+            "arms": ("Осьові колони", "x = 26, 31 м"),
+            "z4": ("Зона 4: Ворота", "x = 38 м, прохід 3,2 м"),
+            "z5_beam": ("Зона 5: Балка 2", "x = 44 м, z = 1,6 м"),
+            "z5_cluster": ("Кластер колон", "5 колон (50–58 м)"),
+            "legend": [
+                ("pillar", "Колони"),
+                ("beam", "Балки"),
+                ("gate", "Рухомі ворота"),
+                ("target", "Ведуча ціль і y(t)"),
+                ("agent", "Обліт зверху (3,0 м)"),
+            ],
+        },
+        "en": {
+            "svg_title": "Isometric diagram of the UAV test track",
+            "z_climb": "z = 3.0 m",
+            "badge_title": "UAV Track (Skydio X2)",
+            "badge_sub": "Corridor y ∈ [−7, 7] m · arena 180 × 180 m",
+            "uav": ("UAV", "z = 1.6 m"),
+            "target": ("Leading target", "v = 1.15 m/s"),
+            "z1": ("Zone 1: Slalom", "3 pillars (h = 5 m)"),
+            "z2": ("Zone 2: Beam", "x = 19 m, z = 1.6 m"),
+            "arms": ("Center pillars", "x = 26, 31 m"),
+            "z4": ("Zone 4: Gate", "x = 38 m, gap 3.2 m"),
+            "z5_beam": ("Zone 5: Beam 2", "x = 44 m, z = 1.6 m"),
+            "z5_cluster": ("Pillar cluster", "5 pillars (50–58 m)"),
+            "legend": [
+                ("pillar", "Pillars"),
+                ("beam", "Beams"),
+                ("gate", "Sliding gate"),
+                ("target", "Target & y(t)"),
+                ("agent", "Climb-over (3.0 m)"),
+            ],
+        },
+    }[lang]
+
     obs = parse_world_obstacles(ROOT / "world.xml")
 
     x_min, x_max = -2.5, 62.5
@@ -904,7 +951,7 @@ def build_uav_svg() -> str:
     # Side-angled elevated 3/4 isometric camera: az=24 deg behind-right, el=30 deg above
     cam = OrthoCamera(az_deg=24.0, el_deg=30.0, scale=14.9, ox=126.0, oy=390.0)
 
-    parts = [svg_header("Ізометрична схема випробувальної траси БпЛА")]
+    parts = [svg_header(txt["svg_title"])]
 
     # 1. Floor plate with subtle zone bands & 5 m metric grid
     zone_bands = [
@@ -1015,7 +1062,7 @@ def build_uav_svg() -> str:
     p_arc_lbl = cam.p(21.2, -0.6, 3.65)
     parts.append(
         f'<text x="{p_arc_lbl[0] + 10:.1f}" y="{p_arc_lbl[1] - 4:.1f}" text-anchor="middle" '
-        f'class="inline-tag" fill="#1D4ED8">z = 3,0 м</text>'
+        f'class="inline-tag" fill="#1D4ED8">{esc(txt["z_climb"])}</text>'
     )
 
     # 3e. Zone 1: Narrow slalom (3 pillars at x = 7, 10, 13)
@@ -1029,13 +1076,13 @@ def build_uav_svg() -> str:
     parts.append(draw_uav_drone(cam, 0.0, 0.0, 1.6, icon_scale=2.45))
 
     # 4. Metric X-axis ruler along front (-Y) edge
-    parts.append(draw_x_ruler(cam, [0, 10, 20, 30, 40, 50, 60], y_min, 63.0, title_x=44.5))
+    parts.append(draw_x_ruler(cam, [0, 10, 20, 30, 40, 50, 60], y_min, 63.0, title_x=44.5, lang=lang))
 
     # 5. Clean compact badge (top-left)
     parts.append(
-        '<g>'
-        '<text x="20" y="34" class="badge-txt">Траса БпЛА (Skydio X2)</text>'
-        '<text x="20" y="55" class="badge-sub">Коридор y ∈ [−7; 7] м · арена 180 × 180 м</text>'
+        "<g>"
+        f'<text x="20" y="34" class="badge-txt">{esc(txt["badge_title"])}</text>'
+        f'<text x="20" y="55" class="badge-sub">{esc(txt["badge_sub"])}</text>'
         "</g>"
     )
 
@@ -1045,8 +1092,8 @@ def build_uav_svg() -> str:
             78,
             234,
             cam.p(0.0, 0.0, 1.9),
-            "БпЛА",
-            "z = 1,6 м",
+            txt["uav"][0],
+            txt["uav"][1],
             align="middle",
             accent="#1D4ED8",
             above=True,
@@ -1057,8 +1104,8 @@ def build_uav_svg() -> str:
             236,
             522,
             cam.p(6.0, 0.0, 0.25),
-            "Ведуча ціль",
-            "v = 1,15 м/с",
+            txt["target"][0],
+            txt["target"][1],
             align="middle",
             accent="#DC2626",
             above=False,
@@ -1071,8 +1118,8 @@ def build_uav_svg() -> str:
             232,
             138,
             cam.p(13.0, 1.8, 5.0),
-            "Зона 1: Слалом",
-            "3 колони (h = 5 м)",
+            txt["z1"][0],
+            txt["z1"][1],
             align="middle",
             accent="#475569",
             above=True,
@@ -1085,8 +1132,8 @@ def build_uav_svg() -> str:
             396,
             82,
             cam.p(19.0, 4.7, 2.1),
-            "Зона 2: Балка",
-            "x = 19 м, z = 1,6 м",
+            txt["z2"][0],
+            txt["z2"][1],
             align="middle",
             accent="#B45309",
             above=True,
@@ -1103,8 +1150,8 @@ def build_uav_svg() -> str:
         parts.append(f'<path d="{d}" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>')
         parts.append(f'<path d="{d}" fill="none" stroke="#B45309" stroke-width="1.65" stroke-linecap="round"/>')
         parts.append(f'<circle cx="{ap[0]:.1f}" cy="{ap[1]:.1f}" r="3.5" fill="#B45309" stroke="#FFFFFF" stroke-width="1.25"/>')
-    parts.append(f'<text x="{arm_tx:.1f}" y="{arm_ty:.1f}" text-anchor="middle" class="lbl-title" fill="#0F172A">Осьові колони</text>')
-    parts.append(f'<text x="{arm_tx:.1f}" y="{arm_ty + 21.5:.1f}" text-anchor="middle" class="lbl-sub" fill="#1E293B">x = 26, 31 м</text>')
+    parts.append(f'<text x="{arm_tx:.1f}" y="{arm_ty:.1f}" text-anchor="middle" class="lbl-title" fill="#0F172A">{esc(txt["arms"][0])}</text>')
+    parts.append(f'<text x="{arm_tx:.1f}" y="{arm_ty + 21.5:.1f}" text-anchor="middle" class="lbl-sub" fill="#1E293B">{esc(txt["arms"][1])}</text>')
 
     # Zone 4: Sliding gate — anchored onto real gate top (38.0, 2.5, 9.0)
     parts.append(
@@ -1112,8 +1159,8 @@ def build_uav_svg() -> str:
             638,
             34,
             cam.p(38.0, 2.5, 9.0),
-            "Зона 4: Ворота",
-            "x = 38 м, прохід 3,2 м",
+            txt["z4"][0],
+            txt["z4"][1],
             align="middle",
             accent="#0369A1",
             above=True,
@@ -1126,8 +1173,8 @@ def build_uav_svg() -> str:
             816,
             42,
             cam.p(44.0, 4.0, 2.1),
-            "Зона 5: Балка 2",
-            "x = 44 м, z = 1,6 м",
+            txt["z5_beam"][0],
+            txt["z5_beam"][1],
             align="middle",
             accent="#B45309",
             above=True,
@@ -1140,8 +1187,8 @@ def build_uav_svg() -> str:
             986,
             82,
             cam.p(58.0, 2.0, 5.0),
-            "Кластер колон",
-            "5 колон (50–58 м)",
+            txt["z5_cluster"][0],
+            txt["z5_cluster"][1],
             align="middle",
             accent="#475569",
             above=True,
@@ -1149,21 +1196,57 @@ def build_uav_svg() -> str:
     )
 
     # 7. Compact bottom legend bar + XYZ triad
-    uav_legend = [
-        ("pillar", "Колони"),
-        ("beam", "Балки"),
-        ("gate", "Рухомі ворота"),
-        ("target", "Ведуча ціль і y(t)"),
-        ("agent", "Обліт зверху (3,0 м)"),
-    ]
-    parts.append(draw_horizontal_legend(552.0, uav_legend, font_px=16.8))
+    parts.append(draw_horizontal_legend(552.0, txt["legend"], font_px=16.8))
     parts.append(draw_axis_triad(cam, 58.0, 514.0, length=38.0))
 
     parts.append("</svg>")
     return "\n".join(parts)
 
 
-def build_ugv_svg() -> str:
+def build_ugv_svg(lang: str = "uk") -> str:
+    txt = {
+        "uk": {
+            "svg_title": "Ізометрична схема випробувальної траси НРК",
+            "badge_title": "Траса НРК (4-колісна платформа)",
+            "badge_sub": "Коридор y ∈ [−9; 9] м · арена 180 × 180 м",
+            "ugv": ("НРК", "h = 0,35 м"),
+            "target": ("Ведуча ціль", "v = 0,85 м/с"),
+            "z1": ("Зона 1: Слалом", "4 ряди, 7–20,5 м (44 кол.)"),
+            "z2": ("Зона 2: Естакада", "x = 28,5 м, просвіт 1,25 м"),
+            "z3": ("Зона 3: Піддатливі куби", "x = 28 м, 1×1×1 м, m = 1 г (таран)"),
+            "z4": ("Зона 4: Ворота", "x = 38 м, прохід 3,2 м"),
+            "z5": ("Зона 5: Кластер", "48,5–65 м (45 колон)"),
+            "legend": [
+                ("pillar", "Колони"),
+                ("overpass", "Естакада"),
+                ("box", "Піддатливі куби"),
+                ("gate", "Ворота"),
+                ("target", "Ціль y(t)"),
+                ("agent", "Проїзд / таран"),
+            ],
+        },
+        "en": {
+            "svg_title": "Isometric diagram of the UGV test track",
+            "badge_title": "UGV Track (4-wheel platform)",
+            "badge_sub": "Corridor y ∈ [−9, 9] m · arena 180 × 180 m",
+            "ugv": ("UGV", "h = 0.35 m"),
+            "target": ("Leading target", "v = 0.85 m/s"),
+            "z1": ("Zone 1: Slalom", "4 rows, 7–20.5 m (44 pil.)"),
+            "z2": ("Zone 2: Overpass", "x = 28.5 m, clearance 1.25 m"),
+            "z3": ("Zone 3: Compliant cubes", "x = 28 m, 1×1×1 m, m = 1 g (ram)"),
+            "z4": ("Zone 4: Gate", "x = 38 m, gap 3.2 m"),
+            "z5": ("Zone 5: Cluster", "48.5–65 m (45 pillars)"),
+            "legend": [
+                ("pillar", "Pillars"),
+                ("overpass", "Overpass"),
+                ("box", "Compliant cubes"),
+                ("gate", "Gate"),
+                ("target", "Target y(t)"),
+                ("agent", "Pass / ram"),
+            ],
+        },
+    }[lang]
+
     obs = parse_world_obstacles(ROOT / "rover_world.xml")
 
     x_min, x_max = -2.5, 67.5
@@ -1171,7 +1254,7 @@ def build_ugv_svg() -> str:
 
     cam = OrthoCamera(az_deg=24.0, el_deg=30.0, scale=13.5, ox=124.0, oy=392.0)
 
-    parts = [svg_header("Ізометрична схема випробувальної траси НРК")]
+    parts = [svg_header(txt["svg_title"])]
 
     # 1. Floor plate with subtle zone highlight bands & 5 m grid
     zone_bands = [
@@ -1336,13 +1419,13 @@ def build_ugv_svg() -> str:
     parts.append(draw_ugv_rover(cam, 0.0, 0.0, icon_scale=2.35))
 
     # 4. Metric X-axis ruler — axis title placed cleanly at x = 47 m (completely clear of Zone 3 callout!)
-    parts.append(draw_x_ruler(cam, [0, 10, 20, 30, 40, 50, 60], y_min, 67.5, title_x=47.5))
+    parts.append(draw_x_ruler(cam, [0, 10, 20, 30, 40, 50, 60], y_min, 67.5, title_x=47.5, lang=lang))
 
     # 5. Clean compact badge (top-left)
     parts.append(
-        '<g>'
-        '<text x="20" y="34" class="badge-txt">Траса НРК (4-колісна платформа)</text>'
-        '<text x="20" y="55" class="badge-sub">Коридор y ∈ [−9; 9] м · арена 180 × 180 м</text>'
+        "<g>"
+        f'<text x="20" y="34" class="badge-txt">{esc(txt["badge_title"])}</text>'
+        f'<text x="20" y="55" class="badge-sub">{esc(txt["badge_sub"])}</text>'
         "</g>"
     )
 
@@ -1352,8 +1435,8 @@ def build_ugv_svg() -> str:
             70,
             246,
             cam.p(0.0, 0.0, 0.55),
-            "НРК",
-            "h = 0,35 м",
+            txt["ugv"][0],
+            txt["ugv"][1],
             align="middle",
             accent="#1D4ED8",
             above=True,
@@ -1364,8 +1447,8 @@ def build_ugv_svg() -> str:
             218,
             516,
             cam.p(6.0, 0.0, 0.25),
-            "Ведуча ціль",
-            "v = 0,85 м/с",
+            txt["target"][0],
+            txt["target"][1],
             align="middle",
             accent="#DC2626",
             above=False,
@@ -1378,8 +1461,8 @@ def build_ugv_svg() -> str:
             222,
             116,
             cam.p(16.0, 5.0, 5.0),
-            "Зона 1: Слалом",
-            "4 ряди, 7–20,5 м (44 кол.)",
+            txt["z1"][0],
+            txt["z1"][1],
             align="middle",
             accent="#475569",
             above=True,
@@ -1392,8 +1475,8 @@ def build_ugv_svg() -> str:
             428,
             82,
             cam.p(25.5, 6.2, 1.75),
-            "Зона 2: Естакада",
-            "x = 28,5 м, просвіт 1,5 м",
+            txt["z2"][0],
+            txt["z2"][1],
             align="middle",
             accent="#334155",
             above=True,
@@ -1406,8 +1489,8 @@ def build_ugv_svg() -> str:
             462,
             514,
             cam.p(28.0, -3.3, 0.45),
-            "Зона 3: Піддатливі куби",
-            "x = 28 м, 1×1×1 м, m = 1 г (таран)",
+            txt["z3"][0],
+            txt["z3"][1],
             align="middle",
             accent="#9E692B",
             above=False,
@@ -1420,8 +1503,8 @@ def build_ugv_svg() -> str:
             658,
             34,
             cam.p(38.0, 3.0, 9.0),
-            "Зона 4: Ворота",
-            "x = 38 м, прохід 3,2 м",
+            txt["z4"][0],
+            txt["z4"][1],
             align="middle",
             accent="#0369A1",
             above=True,
@@ -1435,8 +1518,8 @@ def build_ugv_svg() -> str:
             936,
             40,
             cam.p(62.4, 8.3, 5.0),
-            "Зона 5: Кластер",
-            "48,5–65 м (45 колон)",
+            txt["z5"][0],
+            txt["z5"][1],
             align="middle",
             accent="#475569",
             above=True,
@@ -1444,15 +1527,7 @@ def build_ugv_svg() -> str:
     )
 
     # 7. Compact bottom legend bar + XYZ triad
-    ugv_legend = [
-        ("pillar", "Колони"),
-        ("overpass", "Естакада"),
-        ("box", "Піддатливі куби"),
-        ("gate", "Ворота"),
-        ("target", "Ціль y(t)"),
-        ("agent", "Проїзд / таран"),
-    ]
-    parts.append(draw_horizontal_legend(552.0, ugv_legend, font_px=16.4))
+    parts.append(draw_horizontal_legend(552.0, txt["legend"], font_px=16.4))
     parts.append(draw_axis_triad(cam, 58.0, 514.0, length=38.0))
 
     parts.append("</svg>")
@@ -1555,18 +1630,19 @@ def render_svg_to_png(svg_content: str, out_svg: Path, out_png: Path) -> dict:
 
 
 def main() -> None:
-    uav_info = render_svg_to_png(
-        build_uav_svg(),
-        OUT_DIR / "track_uav_isometric.svg",
-        OUT_DIR / "track_uav_isometric.png",
-    )
-    ugv_info = render_svg_to_png(
-        build_ugv_svg(),
-        OUT_DIR / "track_ugv_isometric.svg",
-        OUT_DIR / "track_ugv_isometric.png",
-    )
-    print("UAV final:", uav_info)
-    print("UGV final:", ugv_info)
+    for lang, suffix in (("uk", ""), ("en", "_en")):
+        uav_info = render_svg_to_png(
+            build_uav_svg(lang=lang),
+            OUT_DIR / f"track_uav_isometric{suffix}.svg",
+            OUT_DIR / f"track_uav_isometric{suffix}.png",
+        )
+        ugv_info = render_svg_to_png(
+            build_ugv_svg(lang=lang),
+            OUT_DIR / f"track_ugv_isometric{suffix}.svg",
+            OUT_DIR / f"track_ugv_isometric{suffix}.png",
+        )
+        print(f"UAV ({lang}):", uav_info)
+        print(f"UGV ({lang}):", ugv_info)
 
 
 if __name__ == "__main__":

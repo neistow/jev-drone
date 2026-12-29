@@ -323,7 +323,7 @@
 <path d="M 404.4,263.3 L 428.0,109.0" fill="none" stroke="#334155" stroke-width="1.65" stroke-linecap="round"/>
 <circle cx="404.4" cy="263.3" r="3.6" fill="#334155" stroke="#FFFFFF" stroke-width="1.3"/>
 <text x="428.0" y="82.0" text-anchor="middle" class="lbl-title" fill="#0F172A">Зона 2: Естакада</text>
-<text x="428.0" y="103.5" text-anchor="middle" class="lbl-sub" fill="#1E293B">x = 28,5 м, просвіт 1,5 м</text>
+<text x="428.0" y="103.5" text-anchor="middle" class="lbl-sub" fill="#1E293B">x = 28,5 м, просвіт 1,25 м</text>
 <path d="M 487.4,330.2 L 462.0,494.0" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
 <path d="M 487.4,330.2 L 462.0,494.0" fill="none" stroke="#9E692B" stroke-width="1.65" stroke-linecap="round"/>
 <circle cx="487.4" cy="330.2" r="3.6" fill="#9E692B" stroke="#FFFFFF" stroke-width="1.3"/>
