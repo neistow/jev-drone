@@ -1226,10 +1226,10 @@ def build_ugv_svg(lang: str = "uk") -> str:
             ],
         },
         "en": {
-            "svg_title": "Isometric diagram of the UGV test track",
-            "badge_title": "UGV Track (4-wheel platform)",
+            "svg_title": "Isometric diagram of the GRS test track",
+            "badge_title": "GRS Track (4-wheel platform)",
             "badge_sub": "Corridor y ∈ [−9, 9] m · arena 180 × 180 m",
-            "ugv": ("UGV", "h = 0.35 m"),
+            "ugv": ("GRS", "h = 0.35 m"),
             "target": ("Leading target", "v = 0.85 m/s"),
             "z1": ("Zone 1: Slalom", "4 rows, 7–20.5 m (44 pil.)"),
             "z2": ("Zone 2: Overpass", "x = 28.5 m, clearance 1.25 m"),
